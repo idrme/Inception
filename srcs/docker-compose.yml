@@ -1,0 +1,57 @@
+volumes:
+  mariadb_datanew:
+    driver: local
+    driver_opts:
+      type: none
+      device: /home/imounjed/data/newmysql
+      o: bind
+  wordpress_datanew:
+    driver: local
+    driver_opts:
+      type: none
+      device: /home/imounjed/data/newwp
+      o: bind
+
+networks:
+  inception:
+    driver: bridge
+
+services:
+  mariadb:
+    container_name: mariadb
+    build : ./requirements/mariadb
+    image: mariadb
+    volumes:
+      - mariadb_datanew:/var/lib/mysql
+    networks:
+      - inception
+    restart: always
+    env_file:
+      - .env
+  wordpress:
+    container_name: wordpress
+    build : ./requirements/wordpress
+    image: wordpress
+    depends_on:
+      - mariadb
+    volumes:
+      - wordpress_datanew:/var/www/html
+    networks:
+      - inception
+    restart: always
+    env_file:
+      - .env
+  nginx:
+    container_name: nginx
+    build : ./requirements/nginx
+    image: nginx
+    depends_on:
+      - wordpress
+    volumes:
+      - wordpress_datanew:/var/www/html
+    networks:
+      - inception
+    restart: always
+    ports:
+      - 443:443
+
